@@ -2,6 +2,15 @@ import { QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { formatDate } from "./Date"
 import { classNames } from "../util/lang"
 
+function toValidDate(raw: unknown): Date | undefined {
+  if (raw instanceof globalThis.Date) return isNaN(raw.getTime()) ? undefined : raw
+  if (typeof raw === "string" || typeof raw === "number") {
+    const d = new globalThis.Date(raw)
+    return isNaN(d.getTime()) ? undefined : d
+  }
+  return undefined
+}
+
 export default (() => {
   function ContentMetadata({ cfg, fileData, displayClass }: QuartzComponentProps) {
     const text = fileData.text
@@ -12,32 +21,26 @@ export default (() => {
       // 1. 投稿日 (Hugo-style priority)
       // published > date > created > system creation date
       const createdRaw = fm?.date ?? fm?.publishDate ?? fm?.created ?? fileData.dates?.created
-      const createdDate = createdRaw ? new globalThis.Date(createdRaw) : undefined
-      const isCreatedValid = createdDate && !isNaN(createdDate.getTime())
+      const createdDate = toValidDate(createdRaw)
 
       // 2. 更新日 (Hugo-style priority)
       // updated > lastmod > (createdRaw) > system modified date
       const modifiedRaw = fm?.updated ?? fm?.lastmod ?? createdRaw ?? fileData.dates?.modified
-      const modifiedDate = modifiedRaw ? new globalThis.Date(modifiedRaw) : undefined
-      const isModifiedValid = modifiedDate && !isNaN(modifiedDate.getTime())
+      const modifiedDate = toValidDate(modifiedRaw)
 
       // 投稿日の追加
-      if (isCreatedValid) {
+      if (createdDate) {
         segments.push(`投稿: ${formatDate(createdDate, cfg.locale)}`)
       }
 
       // 更新日の追加 (投稿日より新しい場合のみ表示)
-      if (isModifiedValid && isCreatedValid) {
+      if (modifiedDate && createdDate) {
         if (modifiedDate.getTime() > createdDate.getTime()) {
           segments.push(`更新: ${formatDate(modifiedDate, cfg.locale)}`)
         }
       }
 
-      return (
-        <p class={classNames(displayClass, "content-meta")}>
-          {segments.join(" , ")}
-        </p>
-      )
+      return <p class={classNames(displayClass, "content-meta")}>{segments.join(" , ")}</p>
     } else {
       return null
     }
