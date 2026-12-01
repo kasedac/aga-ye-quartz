@@ -1,3 +1,7 @@
+declare module "micromorph" {
+  export default function micromorph(from: Node, to: Node): Promise<void>
+}
+
 declare module "*.scss" {
   const content: string
   export = content
