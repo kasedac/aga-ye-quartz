@@ -1,0 +1,26 @@
+{
+  "name": "local-hugo-date",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prioritize frontmatter date over created and ignore boolean published before created-modified-date",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "quartz": {
+    "name": "hugo-date",
+    "displayName": "Hugo Date Priority",
+    "category": "transformer",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "dependencies": [],
+    "defaultOrder": 8,
+    "defaultEnabled": true
+  }
+}
